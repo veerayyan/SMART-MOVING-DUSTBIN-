@@ -1,0 +1,158 @@
+Program 1: Line Following Movement Control
+int m1=4,m2=5,m3=6,m4=7;
+int enA=10,enB=11;
+int ir1=2,ir2=3;
+void setup() 
+{
+Serial.begin(9600);
+pinMode(ir1,INPUT);
+pinMode(ir2,INPUT);
+pinMode(m1,OUTPUT);
+pinMode(m2,OUTPUT);
+pinMode(m3,OUTPUT);
+pinMode(m4,OUTPUT);
+pinMode(enA,OUTPUT);
+pinMode(enB,OUTPUT);
+analogWrite(enA,180);
+analogWrite(enB,180);
+}
+void fwd()
+{
+digitalWrite(m1,HIGH);
+digitalWrite(m2,LOW);
+digitalWrite(m3,HIGH);
+digitalWrite(m4,LOW);
+Serial.println("Forward");  
+}
+void rev()
+{
+digitalWrite(m1,LOW);
+digitalWrite(m2,HIGH);
+digitalWrite(m3,LOW);
+digitalWrite(m4,HIGH);
+Serial.println("Backward");  
+}
+void left()
+{
+digitalWrite(m1,HIGH);
+digitalWrite(m2,LOW);
+digitalWrite(m3,LOW);
+digitalWrite(m4,LOW);
+Serial.println("Left");  
+}
+void right()
+{
+digitalWrite(m1,LOW);
+digitalWrite(m2,LOW);
+digitalWrite(m3,HIGH);
+digitalWrite(m4,LOW);
+Serial.println("right");  
+}
+void stop1()
+{
+digitalWrite(m1,LOW);
+digitalWrite(m2,LOW);
+digitalWrite(m3,LOW);
+digitalWrite(m4,LOW);
+Serial.println("Stop1");  
+}
+void loop() 
+{
+if(digitalRead(ir1)==0 && digitalRead(ir2)==0)
+{
+  fwd();
+}
+else if(digitalRead(ir1)==0 && digitalRead(ir2)==1)
+{
+  left();
+}
+else if(digitalRead(ir1)==1 && digitalRead(ir2)==0)
+{
+  right();
+}
+else if(digitalRead(ir1)==1 && digitalRead(ir2)==1)
+{
+  Serial.println("stop command");
+  stop1();
+}
+}
+Program 2: Smart Dustbin Automation with Stepper, Servo and
+Sensors
+#include <CheapStepper.h>
+#include <Servo.h>
+Servo servo1;
+#define ir 5
+#define proxi 6
+#define buzzer 12
+int potPin = A0; //input pin
+int soil=0;
+int fsoil;
+CheapStepper stepper (8,9,10,11);
+void setup()
+{
+Serial.begin(9600);
+pinMode(proxi, INPUT_PULLUP);
+pinMode(ir, INPUT);
+pinMode(buzzer, OUTPUT);
+servo1.attach(3);
+stepper.setRpm(17);
+servo1.write(180);
+delay(1000);
+servo1.write(70);
+delay(1000);
+}
+void loop()
+{
+fsoil=0;
+int L =digitalRead(proxi);
+Serial.print(L);
+if(L==0)
+{
+tone(buzzer, 1000, 1000);
+stepper.moveDegreesCW (240);
+delay(1000);
+servo1.write(180);
+delay(1000);
+servo1.write(70);
+delay(1000);
+stepper.moveDegreesCCW (240);
+delay(1000);
+}
+if(digitalRead(ir)==0)
+{
+tone(buzzer, 1000, 500);
+delay(1000);
+int soil=0;
+for(int i=0;i<3;i++)
+{
+soil = analogRead(potPin);
+soil = constrain(soil, 485, 1023);
+fsoil = (map(soil, 485, 1023, 100, 0))+fsoil;
+delay(75);
+}
+fsoil=fsoil/3;
+Serial.print(fsoil);
+Serial.print("%");
+Serial.print("\n");
+if(fsoil>20)
+{
+stepper.moveDegreesCW (120);
+delay(1000);
+servo1.write(180);
+delay(1000);
+servo1.write(70);
+delay(1000);
+stepper.moveDegreesCCW (120);
+delay(1000);
+}
+else
+{
+tone(buzzer, 1000, 500);
+delay(1000);
+servo1.write(180);
+delay(1000);
+servo1.write(70);
+delay(1000);
+}
+}
+}
